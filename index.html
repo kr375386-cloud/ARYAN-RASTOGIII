@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARYANRASTOGI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="background-glow"></div>
+  <div class="stars"></div>
+  <main>
+    <section class="screen active" id="introScreen">
+      <div class="intro-content">
+        <div class="intro-heart">♥</div>
+        <p class="eyebrow">A little surprise for you</p>
+        <h1>Happy Birthday, <span>Lumii</span></h1>
+        <p class="intro-text">Today is all about celebrating the wonderful person you are.</p>
+        <button class="primary-button" data-next="treeScreen">Begin the surprise</button>
+      </div>
+    </section>
+
+    <section class="screen" id="treeScreen">
+      <p class="tree-top-text">For every beautiful moment in your story</p>
+      <canvas id="treeCanvas" aria-hidden="true"></canvas>
+      <div class="tree-message">
+        <div id="messageLines">
+          <p>Some people make the world feel softer.</p>
+          <p>Your kindness makes ordinary days unforgettable.</p>
+          <p>May this year bring you reasons to smile.</p>
+        </div>
+      </div>
+      <button class="secondary-button" data-next="memoryScreen">Your special memories</button>
+      <p class="bottom-credit">A birthday message for <strong>Lumii</strong></p>
+    </section>
+
+    <section class="screen" id="memoryScreen">
+      <div class="section-container">
+        <p class="eyebrow">Three little reminders</p>
+        <h2>You are <span>one of a kind</span></h2>
+        <div class="memory-grid">
+          <article class="memory-card">
+            <div class="memory-icon">✦</div>
+            <h3>Bright</h3>
+            <p>Your energy turns every room into a happier place.</p>
+          </article>
+          <article class="memory-card">
+            <div class="memory-icon">♡</div>
+            <h3>Kind</h3>
+            <p>The way you care makes every moment feel warmer.</p>
+          </article>
+          <article class="memory-card">
+            <div class="memory-icon">★</div>
+            <h3>Special</h3>
+            <p>There may be many days, but none are quite like you.</p>
+          </article>
+        </div>
+        <button class="primary-button" data-next="pokemonScreen">Open one last surprise</button>
+      </div>
+    </section>
+
+    <section class="screen" id="pokemonScreen">
+      <div class="pokemon-scene">
+        <div class="pokemon-intro">
+          <h2 class="pokemon-title">A tiny gift is waiting inside for you</h2>
+          <button class="pokeball" id="pokeball" aria-label="Open surprise">
+            <span class="pokeball-aura"></span>
+            <span class="pokeball-top"></span>
+            <span class="pokeball-bottom"></span>
+            <span class="pokeball-line"></span>
+            <span class="pokeball-center">
+              <span class="pokeball-center-inner"></span>
+            </span>
+            <span class="pokeball-shine"></span>
+          </button>
+          <p class="pokeball-hint">Tap the Poké Ball</p>
+        </div>
+        <div class="photo-reveal" id="photoReveal">
+          <div class="photo-aura"></div>
+          <div class="photo-frame">
+            <div class="birthday-art" role="img" aria-label="Birthday cake and celebration">
+              <span class="cake-candle">🕯️</span>
+              <span class="cake-candle">🕯️</span>
+              <span class="cake-candle">🕯️</span>
+              <div class="cake-top">Happy Birthday</div>
+              <div class="cake-body"></div>
+            </div>
+          </div>
+          <h3>For Lumii</h3>
+          <p>May every wish find its way to you.</p>
+          <button class="primary-button photo-message" data-next="finalScreen">Read the final message</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="finalScreen">
+      <div class="confetti" id="confetti"></div>
+      <div class="final-content">
+        <div class="final-heart">♥</div>
+        <p class="eyebrow">Today and always</p>
+        <h1>Happy Birthday!</h1>
+        <p class="final-message">
+          Lumii, may this year surprise you with beautiful moments,
+          genuine laughter, and dreams that become real.
+          <span class="special">You deserve the happiest kind of celebration.</span>
+        </p>
+        <p class="final-credit">Made especially for <strong>Lumii</strong></p>
+        <p class="final-credit">BY- ARYAN (YOUR BHONDU)</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
