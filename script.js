@@ -1,51 +1,58 @@
 const screens = [...document.querySelectorAll(".screen")];
 let audioContext;
-let melodyTimer;
+let melodyTimer = null;
 let isMusicPlaying = false;
 
 const melody = [
-  261.63, 261.63, 293.66, 261.63, 349.23, 329.63,
-  261.63, 261.63, 293.66, 261.63, 392.00, 349.23,
-  261.63, 261.63, 523.25, 440.00, 349.23, 329.63, 293.66,
-  466.16, 466.16, 440.00, 349.23, 392.00, 349.23
+  [261.63, 360], [261.63, 180], [293.66, 540], [261.63, 540], [349.23, 540], [329.63, 900],
+  [261.63, 360], [261.63, 180], [293.66, 540], [261.63, 540], [392.00, 540], [349.23, 900],
+  [261.63, 360], [261.63, 180], [523.25, 540], [440.00, 540], [349.23, 540], [329.63, 540], [293.66, 900],
+  [466.16, 360], [466.16, 180], [440.00, 540], [349.23, 540], [392.00, 540], [349.23, 1080]
 ];
-let melodyIndex = 0;
 
-function playTone(frequency) {
-  if (!audioContext) return;
-
+function playTone(frequency, duration) {
   const now = audioContext.currentTime;
   const oscillator = audioContext.createOscillator();
   const gain = audioContext.createGain();
-  oscillator.type = "sine";
+  oscillator.type = "triangle";
   oscillator.frequency.value = frequency;
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+  gain.gain.exponentialRampToValueAtTime(0.045, now + 0.025);
+  gain.gain.setValueAtTime(0.045, now + duration * 0.72);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
   oscillator.connect(gain);
   gain.connect(audioContext.destination);
   oscillator.start(now);
-  oscillator.stop(now + 0.58);
+  oscillator.stop(now + duration);
 }
 
-function startMusic() {
+function playNextNote(index = 0) {
+  if (!isMusicPlaying) return;
+  const [frequency, duration] = melody[index];
+  playTone(frequency, duration / 1000);
+  melodyTimer = setTimeout(() => {
+    playNextNote((index + 1) % melody.length);
+  }, duration);
+}
+
+async function startMusic() {
+  if (isMusicPlaying) return;
   if (!audioContext) {
     audioContext = new (window.AudioContext || window.webkitAudioContext)();
   }
-  if (audioContext.state === "suspended") audioContext.resume();
-  if (melodyTimer) return;
-
+  await audioContext.resume();
   isMusicPlaying = true;
-  playTone(melody[melodyIndex]);
-  melodyIndex = (melodyIndex + 1) % melody.length;
-  melodyTimer = setInterval(() => {
-    playTone(melody[melodyIndex]);
-    melodyIndex = (melodyIndex + 1) % melody.length;
-  }, 650);
+  playNextNote();
 }
 
 document.addEventListener("pointerdown", startMusic, { once: true });
 document.addEventListener("keydown", startMusic, { once: true });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && isMusicPlaying && audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+});
 
 function showScreen(id) {
   const current = document.querySelector(".screen.active");
