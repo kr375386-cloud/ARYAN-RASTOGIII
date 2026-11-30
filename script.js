@@ -103,7 +103,16 @@ function drawTree() {
     if (depth === 0) return;
     const x2 = x + Math.cos(angle) * length;
     const y2 = y + Math.sin(angle) * length;
-    branches.push({ x, y, x2, y2, depth, startAt });
+    const index = branches.length;
+    branches.push({
+      x,
+      y,
+      x2,
+      y2,
+      depth,
+      startAt,
+      flower: depth <= 2 && (index + depth) % 5 === 0
+    });
     const childStart = startAt + 155;
     branch(x2, y2, length * 0.72, angle - 0.48, depth - 1, childStart);
     branch(x2, y2, length * 0.72, angle + 0.48, depth - 1, childStart);
@@ -137,12 +146,35 @@ function drawTree() {
       ctx.shadowBlur = 0;
 
       if (segment.depth <= 2 && progress > 0.8) {
-        ctx.globalAlpha = Math.min(1, (progress - 0.8) * 5);
-        ctx.fillStyle = ["#ff70a8", "#d95cff", "#ffb3cf"][segment.depth % 3];
-        ctx.beginPath();
-        ctx.arc(segment.x2, segment.y2, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
+        const bloomScale = Math.min(1, (progress - 0.8) * 5);
+        ctx.save();
+        ctx.translate(segment.x2, segment.y2);
+        ctx.scale(bloomScale, bloomScale);
+        ctx.globalAlpha = bloomScale;
+
+        if (segment.flower) {
+          ctx.shadowColor = "rgba(255, 115, 180, .9)";
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = ["#ff70a8", "#ffb3cf", "#e7a6ff"][segment.depth % 3];
+          for (let petal = 0; petal < 5; petal++) {
+            const angle = (petal * Math.PI * 2) / 5;
+            ctx.beginPath();
+            ctx.arc(Math.cos(angle) * 4, Math.sin(angle) * 4, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#ffe49a";
+          ctx.beginPath();
+          ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#ffb3cf";
+          ctx.beginPath();
+          ctx.arc(0, 0, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
       }
     }
 
