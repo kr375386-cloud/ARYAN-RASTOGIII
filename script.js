@@ -2,6 +2,7 @@ const screens = [...document.querySelectorAll(".screen")];
 let audioContext;
 let melodyTimer = null;
 let isMusicPlaying = false;
+let treeAnimationFrame = null;
 
 const melody = [
   [261.63, 360], [261.63, 180], [293.66, 540], [261.63, 540], [349.23, 540], [329.63, 900],
@@ -96,29 +97,63 @@ function drawTree() {
 
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
-  ctx.strokeStyle = "rgba(255, 180, 210, .75)";
-  ctx.lineWidth = 3;
+  const branches = [];
 
-  function branch(x, y, length, angle, depth) {
+  function branch(x, y, length, angle, depth, startAt = 0) {
     if (depth === 0) return;
     const x2 = x + Math.cos(angle) * length;
     const y2 = y + Math.sin(angle) * length;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-    branch(x2, y2, length * 0.72, angle - 0.48, depth - 1);
-    branch(x2, y2, length * 0.72, angle + 0.48, depth - 1);
-
-    if (depth <= 2) {
-      ctx.fillStyle = ["#ff70a8", "#d95cff", "#ffb3cf"][depth % 3];
-      ctx.beginPath();
-      ctx.arc(x2, y2, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    branches.push({ x, y, x2, y2, depth, startAt });
+    const childStart = startAt + 155;
+    branch(x2, y2, length * 0.72, angle - 0.48, depth - 1, childStart);
+    branch(x2, y2, length * 0.72, angle + 0.48, depth - 1, childStart);
   }
 
   branch(width / 2, height * 0.92, Math.min(width * 0.14, 110), -Math.PI / 2, 8);
+  if (treeAnimationFrame !== null) cancelAnimationFrame(treeAnimationFrame);
+
+  const startedAt = performance.now();
+  const branchDuration = 280;
+  const finishAt = Math.max(...branches.map(({ startAt }) => startAt + branchDuration));
+
+  function animateTree(now) {
+    ctx.clearRect(0, 0, width, height);
+    for (const segment of branches) {
+      const progress = Math.max(0, Math.min(1, (now - startedAt - segment.startAt) / branchDuration));
+      if (progress === 0) continue;
+
+      const eased = 1 - (1 - progress) ** 2;
+      ctx.beginPath();
+      ctx.moveTo(segment.x, segment.y);
+      ctx.lineTo(
+        segment.x + (segment.x2 - segment.x) * eased,
+        segment.y + (segment.y2 - segment.y) * eased
+      );
+      ctx.strokeStyle = "rgba(255, 180, 210, .8)";
+      ctx.lineWidth = 1 + segment.depth * 0.35;
+      ctx.shadowColor = "rgba(255, 100, 170, .65)";
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      if (segment.depth <= 2 && progress > 0.8) {
+        ctx.globalAlpha = Math.min(1, (progress - 0.8) * 5);
+        ctx.fillStyle = ["#ff70a8", "#d95cff", "#ffb3cf"][segment.depth % 3];
+        ctx.beginPath();
+        ctx.arc(segment.x2, segment.y2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    if (now - startedAt < finishAt) {
+      treeAnimationFrame = requestAnimationFrame(animateTree);
+    } else {
+      treeAnimationFrame = null;
+    }
+  }
+
+  treeAnimationFrame = requestAnimationFrame(animateTree);
 }
 
 const pokeball = document.getElementById("pokeball");
